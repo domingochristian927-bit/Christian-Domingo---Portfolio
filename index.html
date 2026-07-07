@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Christian T. Domingo — Portfolio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #111110;
+    --cream: #f2ecdf;
+    --clay: #b23b2e;
+    --olive: #4a5a3a;
+    --sky: #9dc3d6;
+    --mist: #a89f8f;
+    --line: rgba(242,236,223,0.18);
+  }
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  html, body {
+    height: 100%;
+    background: var(--ink);
+    color: var(--cream);
+    font-family: 'Work Sans', sans-serif;
+    overflow: hidden;
+  }
+  
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation-duration: 0.001ms !important; 
+      animation-iteration-count: 1 !important; 
+      transition-duration: 0.001ms !important;
+    }
+  }
+
+  h1, h2, h3, .serif { font-family: 'Cormorant Garamond', serif; }
+
+  /* ---------- PROGRESS BAR ---------- */
+  #progress {
+    position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+    background: var(--clay); z-index: 999; transition: width .1s ease-out;
+  }
+
+  /* ---------- NAV DOTS ---------- */
+  #nav {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 10px; z-index: 900;
+  }
+  #nav button {
+    width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--mist);
+    background: transparent; cursor: pointer; padding: 0; transition: all .3s ease;
+  }
+  #nav button.active { background: var(--clay); border-color: var(--clay); width: 22px; border-radius: 5px; }
+
+  /* ---------- FIXED LABELS ---------- */
+  #label {
+    position: fixed; top: 26px; left: 36px; z-index: 900;
+    font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--mist);
+  }
+  #label span { color: var(--cream); }
+  #brand-mark {
+    position: fixed; top: 26px; right: 36px; z-index: 900;
+    font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 15px; color: var(--mist);
+    letter-spacing: .03em;
+  }
+
+  /* ---------- SCROLL RAIL ---------- */
+  #rail {
+    height: 100%; width: 100%;
+    display: flex;
+    flex-direction: row;
+    overflow-x: scroll;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+  }
+  #rail::-webkit-scrollbar { display: none; }
+
+  section {
+    flex: 0 0 100vw;
+    height: 100vh;
+    scroll-snap-align: start;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 8vw;
+    overflow: hidden;
+  }
+
+  /* ---------- REVEAL SYSTEM ---------- */
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
+  section.active .reveal { opacity: 1; transform: translateY(0); }
+  .reveal.d1 { transition-delay: .05s; }
+  .reveal.d2 { transition-delay: .15s; }
+  .reveal.d3 { transition-delay: .25s; }
+  .reveal.d4 { transition-delay: .35s; }
+  .reveal.d5 { transition-delay: .45s; }
+  .reveal.d6 { transition-delay: .55s; }
+
+  /* ---------- SIGNATURE BRANCH ELEMENT ---------- */
+  .branch { width: 120px; height: 14px; margin: 18px 0 22px; }
+  .branch path {
+    fill: none; stroke: var(--clay); stroke-width: 1.6;
+    stroke-dasharray: 200; stroke-dashoffset: 200;
+    transition: stroke-dashoffset 1.1s cubic-bezier(.3,.7,.2,1) .3s;
+  }
+  section.active .branch path { stroke-dashoffset: 0; }
+  .branch circle { fill: var(--clay); opacity: 0; transition: opacity .4s ease 1.2s; }
+  section.active .branch circle { opacity: 1; }
+
+  p, li { font-weight: 300; line-height: 1.65; color: var(--cream); }
+  .muted { color: var(--mist); }
+  .eyebrow {
+    font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--sky);
+    margin-bottom: 6px; font-weight: 500;
+  }
+
+  /* ---------- HERO ---------- */
+  #s-hero { align-items: flex-start; }
+  #s-hero h1 { font-size: clamp(52px, 8vw, 108px); font-weight: 600; line-height: 0.98; letter-spacing: -.01em; }
+  #s-hero .word { display: inline-block; overflow: hidden; }
+  #s-hero .word span { display: inline-block; transform: translateY(110%); transition: transform .9s cubic-bezier(.2,.8,.15,1); }
+  #s-hero.active .word span { transform: translateY(0); }
+  #s-hero .word:nth-child(1) span { transition-delay: .1s; }
+  #s-hero .word:nth-child(2) span { transition-delay: .22s; }
+  #s-hero .role { font-size: clamp(14px, 1.6vw, 19px); margin-top: 22px; color: var(--sky); font-family: 'Work Sans'; font-weight: 400; letter-spacing: .02em; }
+  #s-hero .tagline { max-width: 520px; margin-top: 16px; color: var(--mist); font-size: 14.5px; }
+  
+  #s-hero .scrollhint {
+    position: absolute; bottom: 70px; left: 8vw; font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: var(--mist);
+    display: flex; align-items: center; gap: 10px;
+  }
+  #s-hero .scrollhint .arrow { width: 34px; height: 1px; background: var(--mist); position: relative; overflow: hidden; }
+  #s-hero .scrollhint .arrow::after {
+    content: ""; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: var(--clay);
+    animation: slideArrow 1.8s ease-in-out infinite;
+  }
+  @keyframes slideArrow { 0% { left: -100%; } 50% { left: 0; } 100% { left: 100%; } }
+  
+  #s-hero .bignum {
+    position: absolute; right: 6vw; top: 50%; transform: translateY(-50%);
+    font-family: 'Cormorant Garamond'; font-size: min(30vw, 340px); font-weight: 400; color: rgba(242,236,223,0.045);
+    line-height: 1; user-select: none; font-style: italic;
+  }
+
+  .heading { font-size: clamp(30px, 3.6vw, 48px); font-weight: 500; margin-bottom: 2px; }
+
+  /* ---------- SUMMARY ---------- */
+  #s-about .grid { display: flex; gap: 6vw; margin-top: 8px; }
+  #s-about .colcopy { max-width: 400px; }
+  #s-about .competencies { display: flex; gap: 4.5vw; flex: 1; }
+  #s-about .comp-col h4 {
+    color: var(--clay); font-family: 'Work Sans'; font-weight: 600; font-size: 12px;
+    letter-spacing: .1em; text-transform: uppercase; margin-bottom: 12px;
+  }
+  #s-about .comp-col ul { list-style: none; }
+  #s-about .comp-col li { font-size: 13px; color: var(--mist); margin-bottom: 8px; padding-left: 14px; position: relative; }
+  #s-about .comp-col li::before { content: "–"; position: absolute; left: 0; color: var(--clay); }
+
+  /* ---------- EXPERIENCE ---------- */
+  #s-exp .timeline { display: flex; gap: 5vw; margin-top: 20px; align-items: flex-start; }
+  #s-exp .job { max-width: 340px; position: relative; padding-left: 22px; border-left: 1px solid var(--line); }
+  #s-exp .job::before { content: ""; position: absolute; left: -4.5px; top: 2px; width: 8px; height: 8px; border-radius: 50%; background: var(--clay); }
+  #s-exp .dates { font-size: 11px; color: var(--sky); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+  #s-exp .company { font-size: 19px; font-weight: 600; font-family: 'Cormorant Garamond'; margin-bottom: 2px; }
+  #s-exp .role { font-size: 12.5px; font-style: italic; color: var(--mist); margin-bottom: 10px; }
+  #s-exp li { font-size: 12.5px; margin-bottom: 7px; padding-left: 12px; position: relative; color: var(--cream); }
+  #s-exp li::before { content: "·"; position: absolute; left: 0; color: var(--clay); }
+  #s-exp .edu { max-width: 300px; padding-left: 22px; }
+
+  /* ---------- FEATURED PROJECT ---------- */
+  #s-project .rolewrap { display: flex; gap: 6vw; align-items: center; }
+  #s-project ul { list-style: none; max-width: 420px; }
+  #s-project li { font-size: 13px; margin-bottom: 9px; padding-left: 16px; position: relative; color: var(--cream); }
+  #s-project li::before { content: "◆"; font-size: 7px; position: absolute; left: 0; top: 5px; color: var(--clay); }
+  #s-project .heroimg img { 
+    height: 46vh; max-height: 400px; border-radius: 2px; 
+    box-shadow: 0 30px 70px -25px rgba(0,0,0,.7); 
+    background-color: #222; object-fit: cover;
+  }
+
+  /* ---------- CONTACT FORM ---------- */
+  #s-contact { align-items: flex-start; }
+  #s-contact h2 { font-size: clamp(38px, 5vw, 70px); font-weight: 500; max-width: 640px; line-height: 1.05; }
+  
+  .contact-form { width: 100%; max-width: 600px; margin-top: 30px; }
+  .contactgrid { display: flex; gap: 4vw; width: 100%; }
+  .cbit { flex: 1; display: flex; flex-direction: column; }
+  .cbit .lbl { font-size: 10.5px; letter-spacing: .15em; text-transform: uppercase; color: var(--sky); margin-bottom: 8px; font-weight: 500; }
+  
+  .cbit input, .cbit textarea {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--line);
+    color: var(--cream);
+    font-family: 'Work Sans', sans-serif;
+    font-size: 14.5px;
+    padding: 10px 0;
+    outline: none;
+    transition: border-color 0.3s ease;
+  }
+  .cbit input:focus, .cbit textarea:focus { border-bottom-color: var(--clay); }
+  .cbit textarea { resize: none; height: 38px; }
+  
+  .submit-box { margin-top: 24px; }
+  .submit-btn {
+    background: transparent;
+    border: 1px solid var(--clay);
+    color: var(--cream);
+    padding: 10px 24px;
+    font-size: 11px;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .submit-btn:hover { background: var(--clay); color: #fff; }
+
+  /* ---------- BACKGROUND GRADIENTS ---------- */
+  #s-hero { background: radial-gradient(ellipse at 75% 30%, rgba(157,195,214,0.05), transparent 60%); }
+  #s-project { background: radial-gradient(ellipse at 20% 70%, rgba(178,59,46,0.06), transparent 55%); }
+  #s-contact { background: radial-gradient(ellipse at 80% 60%, rgba(74,90,58,0.10), transparent 60%); }
+
+  /* ---------- MOBILE RESPONSIVE ADAPTATIONS ---------- */
+  @media (max-width: 820px) {
+    html, body { overflow: auto; overflow-x: hidden; }
+    #rail { flex-direction: column; overflow: visible; scroll-snap-type: none; height: auto; }
+    section { flex: 0 0 auto; height: auto; min-height: 100vh; padding: 100px 8vw 60px 8vw; }
+    #nav { display: none; }
+    #s-hero .scrollhint { display: none; }
+    #s-hero .bignum { top: 20%; transform: none; right: 8vw; }
+    #s-about .grid { flex-direction: column; gap: 26px; }
+    #s-about .competencies { flex-direction: column; gap: 26px; }
+    #s-exp .timeline { flex-direction: column; gap: 26px; }
+    #s-project .rolewrap { flex-direction: column; align-items: flex-start; }
+    .contactgrid { flex-direction: column; gap: 20px; }
+    .reveal { opacity: 1 !important; transform: translateY(0) !important; }
+    .branch path { stroke-dashoffset: 0 !important; }
+    .branch circle { opacity: 1 !important; }
+    #s-hero .word span { transform: translateY(0) !important; }
+  }
+
+  /* Safe boundaries for short high-res laptops */
+  @media (min-width: 821px) and (max-height: 640px) {
+    section { padding: 40px 8vw; }
+    #s-hero .scrollhint { bottom: 40px; }
+    #s-project .heroimg img { height: 35vh; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<div id="label">CHRISTIAN T. DOMINGO — <span id="labeltext">HELLO</span></div>
+<div id="brand-mark"><em>Genesis</em>Studios.</div>
+
+<!-- Navigation Dots Container -->
+<div id="nav"></div>
+
+<div id="rail">
+
+  <!-- 1 HERO SECTION -->
+  <section id="s-hero" data-label="HELLO">
+    <div class="bignum">CD</div>
+    <h1>
+      <div class="word"><span>Christian</span></div><br>
+      <div class="word"><span>Domingo</span></div>
+    </h1>
+    <div class="role reveal d3">Marketing · Brand Building · Business Operations</div>
+    <p class="tagline reveal d4">Business Management &amp; Entrepreneurship graduate who turns market research and inventory spreadsheets into brand campaigns — proven across a 600-hour corporate internship and an apparel brand built from the ground up.</p>
+    <div class="scrollhint"><span>Scroll</span><div class="arrow"></div><span>right</span></div>
+  </section>
+
+  <!-- 2 SUMMARY SECTION -->
+  <section id="s-about" data-label="SUMMARY">
+    <div class="eyebrow reveal">Professional Summary</div>
+    <h2 class="heading reveal d1">What I bring to the table</h2>
+    <svg class="branch reveal d1" viewBox="0 0 120 14"><path d="M2 7 Q30 -2 60 7 T118 7"/><circle cx="118" cy="7" r="2.5"/></svg>
+    <div class="grid">
+      <div class="colcopy reveal d2">
+        <p>Dedicated and versatile graduate with hands-on experience in operational efficiency, inventory control, and digital marketing. Proven track record optimizing supply chains and conducting market research during a 600-hour corporate internship — skilled at bridging back-office operations with front-end marketing strategy.</p>
+      </div>
+      <div class="competencies">
+        <div class="comp-col reveal d3">
+          <h4>Marketing &amp; Admin</h4>
+          <ul><li>Social Media Marketing</li><li>Market Research</li><li>Competitor Analysis</li><li>Appointment Setting</li><li>HR Administration</li><li>Onboarding</li></ul>
+        </div>
+        <div class="comp-col reveal d4">
+          <h4>Operations &amp; Logistics</h4>
+          <ul><li>Inventory Auditing</li><li>Supply Chain Coordination</li><li>Workflow Optimization</li><li>Demand Forecasting</li><li>Data Tracking</li></ul>
+        </div>
+        <div class="comp-col reveal d5">
+          <h4>Tech &amp; Digital Tools</h4>
+          <ul><li>MS Office Suite</li><li>Google Workspace</li><li>Canva</li><li>MS Teams / Zoom</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 EXPERIENCE SECTION -->
+  <section id="s-exp" data-label="EXPERIENCE">
+    <div class="eyebrow reveal">Where I've worked</div>
+    <h2 class="heading reveal d1">Professional Experience</h2>
+    <svg class="branch reveal d1" viewBox="0 0 120 14"><path d="M2 7 Q30 -2 60 7 T118 7"/><circle cx="118" cy="7" r="2.5"/></svg>
+    <div class="timeline">
+      <div class="job reveal d2">
+        <div class="dates">Dec 2025 – Apr 2026</div>
+        <div class="company">Asian Consulting Group Inc.</div>
+        <div class="role">Marketing Intern — 600-Hour Practicum</div>
+        <ul>
+          <li>Executed market research and competitive benchmarking on industry trends and brand positioning.</li>
+          <li>Audited cross-functional operations to bridge gaps between back-office and marketing goals.</li>
+          <li>Assisted HR administration, candidate onboarding, and team coordination.</li>
+        </ul>
+      </div>
+      <div class="job reveal d3">
+        <div class="dates">Feb 2022 – Dec 2022</div>
+        <div class="company">EggStop Malabon / Navotas</div>
+        <div class="role">Inventory Keeper</div>
+        <ul>
+          <li>Runs daily and weekly inventory audits, eliminating discrepancies at high-volume branches.</li>
+          <li>Forecasted supply needs from seasonal demand, reducing stockouts and waste.</li>
+          <li>Coordinated with suppliers to speed up order fulfillment and maintain compliance.</li>
+        </ul>
+      </div>
+      <div class="edu reveal d4">
+        <div class="dates">2023 – 2026</div>
+        <div class="company">University of the East – Caloocan</div>
+        <div class="role">BS Business Administration,<br>Major in Business Management &amp; Entrepreneurship</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 FEATURED PROJECT SECTION -->
+  <section id="s-project" data-label="FEATURED PROJECT">
+    <div class="eyebrow reveal">Featured Project — Independent Brand</div>
+    <h2 class="heading reveal d1">Genesis Studios</h2>
+    <svg class="branch reveal d1" viewBox="0 0 120 14"><path d="M2 7 Q30 -2 60 7 T118 7"/><circle cx="118" cy="7" r="2.5"/></svg>
+    <div class="rolewrap">
+      <div class="reveal d2">
+        <p style="max-width:420px; margin-bottom:18px;">An apparel brand built and run end-to-end — identity, product, campaigns, and social growth — proof of marketing skills applied to a real, active business, not a classroom exercise.</p>
+        <ul>
+          <li>Brand identity — wordmarks &amp; color system across two product lines</li>
+          <li>Product design — apparel graphics, print placement, colorways</li>
+          <li>Campaign creative — teasers, pre-order promos, sale graphics</li>
+          <li>Social media management — Instagram &amp; Facebook content calendar</li>
+        </ul>
+      </div>
+      <div class="heroimg reveal d3">
+        <!-- Optimized fallback color container. Replace src with your local webp asset paths as needed -->
+        <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="300" height="400" alt="Genesis Studios Preview Thumbnail" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 CONTACT SECTION -->
+  <section id="s-contact" data-label="CONTACT">
+    <div class="eyebrow reveal">Get in touch</div>
+    <h2 class="heading reveal d1">Let's build something compelling together.</h2>
+    <svg class="branch reveal d1" viewBox="0 0 120 14"><path d="M2 7 Q30 -2 60 7 T118 7"/><circle cx="118" cy="7" r="2.5"/></svg>
+    
+    <div class="contact-form reveal d2">
+      <!-- Forms can be integrated directly with systems like Formspree or Web3Forms -->
+      <form action="#" method="POST">
+        <div class="contactgrid">
+          <div class="cbit">
+            <label class="lbl">Email Address</label>
+            <input type="email" name="email" required placeholder="yourname@domain.com">
+          </div>
+          <div class="cbit">
+            <label class="lbl">Message / Collaboration Idea</label>
+            <textarea name="message" required placeholder="Tell me about your business goals..."></textarea>
+          </div>
+        </div>
+        <div class="submit-box">
+          <button type="submit" class="submit-btn">Send Message</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  const rail = document.getElementById('rail');
+  const sections = document.querySelectorAll('section');
+  const labelText = document.getElementById('labeltext');
+  const progress = document.getElementById('progress');
+  const navContainer = document.getElementById('nav');
+
+  // Generate Navigation Dots Dynamically based on sections
+  sections.forEach((section, index) => {
+    const btn = document.createElement('button');
+    if (index === 0) btn.classList.add('active');
+    btn.addEventListener('click', () => {
+      rail.scrollTo({
+        left: section.offsetLeft,
+        behavior: 'smooth'
+      });
+    });
+    navContainer.appendChild(btn);
+  });
+
+  const navButtons = document.querySelectorAll('#nav button');
+
+  // Track scroll position to update top horizontal progress indicator line
+  rail.addEventListener('scroll', () => {
+    const maxScroll = rail.scrollWidth - rail.clientWidth;
+    if (maxScroll > 0) {
+      const percentage = (rail.scrollLeft / maxScroll) * 100;
+      progress.style.width = `${percentage}%`;
+    }
+  });
+
+  // Setup Intersection Observer to animate elements and update navigational dots
+  const observerOptions = {
+    root: rail,
+    className: 'active',
+    threshold: 0.5 // Triggers state changes when 50% of the panel body occupies the viewport area
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        // Toggle Active Class for Entry Animations
+        sections.forEach(s => s.classList.remove('active'));
+        entry.target.classList.add('active');
+
+        // Update Top Label Context Text Info
+        const currentLabel = entry.target.getAttribute('data-label');
+        labelText.textContent = currentLabel;
+
+        // Synchronize Active Dot Indicators
+        const targetIndex = Array.from(sections).indexOf(entry.target);
+        navButtons.forEach((btn, i) => {
+          if (i === targetIndex) {
+            btn.classList.add('active');
+          } else {
+            btn.remove();
+            const reCreateBtn = document.createElement('button');
+            reCreateBtn.className = '';
+            btn.classList.remove('active');
+          }
+        });
+      }
+    });
+  }, observerOptions);
+
+  sections.forEach(section => observer.observe(section));
+</script>
+</body>
+</html>
